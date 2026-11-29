@@ -2,30 +2,23 @@
 
 declare(strict_types=1);
 
-/**
- * Розрахунок вартості абонемента на кілька місяців.
- */
-function calculateMembershipCost(float $price, int $months): float
+namespace App\Services;
+
+use App\Interfaces\LoggerInterface;
+use App\Models\AbstractEntity;
+
+class EntityService
 {
-    if ($price < 0 || $months <= 0) {
-        throw new InvalidArgumentException(
-            'Некоректна вартість або кількість місяців.'
+    public function __construct(
+        private LoggerInterface $logger
+    ) {}
+
+    public function processEntity(AbstractEntity $entity): void
+    {
+        $details = $entity->getDetails();
+
+        $this->logger->log(
+            "Оброблено сутність: {$details}"
         );
     }
-
-    return $price * $months;
-}
-
-/**
- * Розрахунок вартості абонемента з урахуванням знижки.
- */
-function applyDiscount(float $price, float $discount): float
-{
-    if ($discount < 0 || $discount > 100) {
-        throw new Exception(
-            'Розмір знижки повинен бути від 0 до 100%.'
-        );
-    }
-
-    return $price * (1 - $discount / 100);
 }
