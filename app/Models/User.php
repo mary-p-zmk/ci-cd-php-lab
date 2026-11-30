@@ -1,24 +1,49 @@
 <?php
 
-declare(strict_types=1);
-
 namespace App\Models;
 
-use DateTime;
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
-class User extends AbstractEntity
+class User extends Authenticatable
 {
-    public function __construct(
-        int $id,
-        DateTime $createdAt,
-        private string $name,
-        private string $email
-    ) {
-        parent::__construct($id, $createdAt);
-    }
+    /** @use HasFactory<UserFactory> */
+    use HasFactory, Notifiable;
 
-    public function getDetails(): string
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var list<string>
+     */
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
     {
-        return "Користувач: {$this->name}, email: {$this->email}";
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
     }
 }
