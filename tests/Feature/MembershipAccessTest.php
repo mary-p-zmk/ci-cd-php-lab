@@ -2,12 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Models\Membership;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class MembershipAccessTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_membership_list_returns_successful_response(): void
     {
+        Membership::factory()->count(2)->create();
+
         $response = $this->getJson('/memberships');
 
         $response->assertStatus(200)
@@ -29,6 +35,11 @@ class MembershipAccessTest extends TestCase
         $response->assertStatus(201)
             ->assertJsonPath('data.name', 'VIP абонемент')
             ->assertHeader('X-Security-Policy', 'Enforced');
+
+        $this->assertDatabaseHas('memberships', [
+            'name' => 'VIP абонемент',
+            'duration' => 90,
+        ]);
     }
 
     public function test_membership_creation_without_valid_header_is_forbidden(): void
