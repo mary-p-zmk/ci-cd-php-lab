@@ -2,31 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Membership;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class MembershipController extends Controller
 {
-    private array $memberships = [
-        [
-            'id' => 1,
-            'name' => 'Стандартний абонемент',
-            'price' => 1200,
-            'duration_days' => 30,
-            'description' => 'Доступ до тренажерного залу',
-        ],
-        [
-            'id' => 2,
-            'name' => 'Преміум абонемент',
-            'price' => 2500,
-            'duration_days' => 60,
-            'description' => 'Доступ до всіх зон фітнес-центру',
-        ],
-    ];
-
     public function index(): JsonResponse
     {
-        return response()->json($this->memberships);
+        $memberships = Membership::withCount('clients')->get();
+
+        return response()->json($memberships->map(fn ($membership) => [
+            'id' => $membership->id,
+            'name' => $membership->name,
+            'price' => $membership->price,
+            'duration_days' => $membership->duration,
+            'description' => $membership->description,
+            'clients_count' => $membership->clients_count,
+        ]));
     }
 
     public function create(): JsonResponse
@@ -45,21 +38,28 @@ class MembershipController extends Controller
             'description' => ['required', 'string', 'max:500'],
         ]);
 
-        $membership = array_merge(
-            ['id' => count($this->memberships) + 1],
-            $validated
-        );
+        $membership = Membership::create([
+            'name' => $validated['name'],
+            'price' => $validated['price'],
+            'duration' => $validated['duration_days'],
+            'description' => $validated['description'],
+        ]);
 
         return response()->json([
             'message' => 'Абонемент успішно створено',
-            'data' => $membership,
+            'data' => [
+                'id' => $membership->id,
+                'name' => $membership->name,
+                'price' => $membership->price,
+                'duration_days' => $membership->duration,
+                'description' => $membership->description,
+            ],
         ], 201);
     }
 
     public function show(string $id): JsonResponse
     {
-        $membership = collect($this->memberships)
-            ->firstWhere('id', (int) $id);
+        $membership = Membership::find($id);
 
         if (! $membership) {
             return response()->json([
@@ -67,30 +67,75 @@ class MembershipController extends Controller
             ], 404);
         }
 
-        return response()->json($membership);
+        return response()->json([
+            'id' => $membership->id,
+            'name' => $membership->name,
+            'price' => $membership->price,
+            'duration_days' => $membership->duration,
+            'description' => $membership->description,
+        ]);
     }
 
     public function edit(string $id): JsonResponse
     {
+        $membership = Membership::find($id);
+
+        if (! $membership) {
+            return response()->json([
+                'message' => 'Абонемент не знайдено',
+            ], 404);
+        }
+
         return response()->json([
             'message' => 'Редагування абонемента',
-            'id' => $id,
+            'data' => $membership,
         ]);
     }
 
     public function update(Request $request, string $id): JsonResponse
     {
+        $membership = Membership::find($id);
+
+        if (! $membership) {
+            return response()->json([
+                'message' => 'Абонемент не знайдено',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:100'],
+            'price' => ['sometimes', 'required', 'numeric', 'min:0'],
+            'duration_days' => ['sometimes', 'required', 'integer', 'min:1'],
+            'description' => ['sometimes', 'required', 'string', 'max:500'],
+        ]);
+
+        if (isset($validated['duration_days'])) {
+            $validated['duration'] = $validated['duration_days'];
+            unset($validated['duration_days']);
+        }
+
+        $membership->update($validated);
+
         return response()->json([
-            'message' => 'Оновлення абонемента',
-            'id' => $id,
+            'message' => 'Абонемент успішно оновлено',
+            'data' => $membership,
         ]);
     }
 
     public function destroy(string $id): JsonResponse
     {
+        $membership = Membership::find($id);
+
+        if (! $membership) {
+            return response()->json([
+                'message' => 'Абонемент не знайдено',
+            ], 404);
+        }
+
+        $membership->delete();
+
         return response()->json([
-            'message' => 'Видалення абонемента',
-            'id' => $id,
+            'message' => 'Абонемент успішно видалено',
         ]);
     }
 }
