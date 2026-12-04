@@ -58,9 +58,6 @@ class MembershipAccessTest extends TestCase
     {
         $response = $this->getJson('/memberships/999');
 
-        $response->assertStatus(404)
-            ->assertJson([
-                'message' => 'Абонемент не знайдено',
-            ]);
+        $response->assertStatus(404);
     }
 }

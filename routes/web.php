@@ -25,8 +25,8 @@ Route::prefix('memberships')->name('memberships.')->group(function () {
         ->middleware('fitness.client')
         ->name('store');
 
-    Route::get('/{id}', [MembershipController::class, 'show'])
-        ->whereNumber('id')
+    Route::get('/{membership}', [MembershipController::class, 'show'])
+        ->whereNumber('membership')
         ->name('show');
 });
 
@@ -41,7 +41,16 @@ Route::prefix('membership-management')
         Route::get('/', 'index')->name('index');
         Route::get('/create', 'create')->name('create');
         Route::post('/', 'store')->name('store');
-        Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('edit');
-        Route::put('/{id}', 'update')->whereNumber('id')->name('update');
-        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+
+        Route::get('/{membership}/edit', 'edit')
+            ->whereNumber('membership')
+            ->name('edit');
+
+        Route::put('/{membership}', 'update')
+            ->whereNumber('membership')
+            ->name('update');
+
+        Route::delete('/{membership}', 'destroy')
+            ->whereNumber('membership')
+            ->name('destroy');
     });

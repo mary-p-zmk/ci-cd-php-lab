@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\StoreMembershipRequest;
+use App\Http\Requests\Api\V1\UpdateMembershipRequest;
 use App\Http\Resources\MembershipResource;
 use App\Models\Membership;
-use Illuminate\Http\Request;
+use App\Services\MembershipService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
@@ -25,43 +27,44 @@ class MembershipApiController extends Controller
         return new MembershipResource($membership);
     }
 
-    public function store(Request $request): MembershipResource
-    {
+    public function store(
+        StoreMembershipRequest $request,
+        MembershipService $service
+    ): MembershipResource {
         $this->authorize('create', Membership::class);
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'duration' => ['required', 'integer', 'min:1'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'description' => ['nullable', 'string', 'max:500'],
-        ]);
-
-        $membership = $request->user()->memberships()->create($validated);
+        $membership = $service->create(
+            $request->validated(),
+            $request->user()
+        );
 
         return new MembershipResource($membership);
     }
 
-    public function update(Request $request, Membership $membership): MembershipResource
-    {
+    public function update(
+        UpdateMembershipRequest $request,
+        Membership $membership,
+        MembershipService $service
+    ): MembershipResource {
         $this->authorize('update', $membership);
 
-        $validated = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:100'],
-            'duration' => ['sometimes', 'required', 'integer', 'min:1'],
-            'price' => ['sometimes', 'required', 'numeric', 'min:0'],
-            'description' => ['sometimes', 'nullable', 'string', 'max:500'],
-        ]);
-
-        $membership->update($validated);
+        $membership = $service->update(
+            $membership,
+            $request->validated()
+        );
 
         return new MembershipResource($membership);
     }
 
-    public function destroy(Membership $membership): Response
-    {
+    public function destroy(
+        Membership $membership,
+        MembershipService $service
+    ): Response {
         $this->authorize('delete', $membership);
 
-        $membership->delete();
+        if (! $service->delete($membership)) {
+            abort(422, 'Неможливо видалити абонемент, призначений клієнтам.');
+        }
 
         return response()->noContent();
     }

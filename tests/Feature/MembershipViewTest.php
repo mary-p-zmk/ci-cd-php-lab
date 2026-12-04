@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\MembershipCreatedJob;
 use App\Models\Membership;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class MembershipViewTest extends TestCase
@@ -32,6 +34,8 @@ class MembershipViewTest extends TestCase
 
     public function test_membership_can_be_created(): void
     {
+        Queue::fake();
+
         $response = $this->post(route('memberships.web.store'), [
             'name' => 'Новий абонемент',
             'price' => 1500,
@@ -46,6 +50,8 @@ class MembershipViewTest extends TestCase
             'price' => 1500,
             'duration' => 30,
         ]);
+
+        Queue::assertPushed(MembershipCreatedJob::class);
     }
 
     public function test_membership_creation_requires_valid_data(): void
