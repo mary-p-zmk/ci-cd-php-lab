@@ -1,0 +1,422 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Fitness Center API",
+        "description": "REST API для управління абонементами фітнес-центру з авторизацією через Laravel Sanctum.",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/memberships": {
+            "get": {
+                "tags": [
+                    "Memberships"
+                ],
+                "summary": "Отримати список абонементів",
+                "operationId": "getMemberships",
+                "responses": {
+                    "200": {
+                        "description": "Список абонементів успішно отримано"
+                    }
+                },
+                "servers": [
+                    {
+                        "url": "/api/v1",
+                        "description": "Основний API сервер"
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Memberships"
+                ],
+                "summary": "Створити абонемент",
+                "operationId": "createMembership",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "duration",
+                                    "price"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Преміум"
+                                    },
+                                    "duration": {
+                                        "type": "integer",
+                                        "example": 30
+                                    },
+                                    "price": {
+                                        "type": "number",
+                                        "example": 1500
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Повний доступ до залу"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Абонемент створено"
+                    },
+                    "401": {
+                        "description": "Необхідна авторизація"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "servers": [
+                    {
+                        "url": "/api/v1",
+                        "description": "Основний API сервер"
+                    }
+                ]
+            }
+        },
+        "/register": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Реєстрація користувача",
+                "operationId": "registerUser",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Іван"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "example": "user@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "password123"
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Користувача зареєстровано"
+                    },
+                    "422": {
+                        "description": "Помилка валідації"
+                    }
+                },
+                "servers": [
+                    {
+                        "url": "/api/v1",
+                        "description": "Основний API сервер"
+                    }
+                ]
+            }
+        },
+        "/login": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Вхід користувача",
+                "operationId": "loginUser",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "example": "user@example.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "example": "password123"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Вхід успішний"
+                    },
+                    "422": {
+                        "description": "Неправильні облікові дані"
+                    }
+                },
+                "servers": [
+                    {
+                        "url": "/api/v1",
+                        "description": "Основний API сервер"
+                    }
+                ]
+            }
+        },
+        "/memberships/{membership}": {
+            "get": {
+                "tags": [
+                    "Memberships"
+                ],
+                "summary": "Отримати абонемент за ID",
+                "operationId": "getMembership",
+                "parameters": [
+                    {
+                        "name": "membership",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Абонемент знайдено"
+                    },
+                    "404": {
+                        "description": "Абонемент не знайдено"
+                    }
+                },
+                "servers": [
+                    {
+                        "url": "/api/v1",
+                        "description": "Основний API сервер"
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Memberships"
+                ],
+                "summary": "Оновити абонемент",
+                "operationId": "updateMembership",
+                "parameters": [
+                    {
+                        "name": "membership",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Стандартний"
+                                    },
+                                    "duration": {
+                                        "type": "integer",
+                                        "example": 30
+                                    },
+                                    "price": {
+                                        "type": "number",
+                                        "example": 1200
+                                    },
+                                    "description": {
+                                        "type": "string",
+                                        "example": "Доступ до тренажерної зали"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Абонемент оновлено"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Абонемент не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "servers": [
+                    {
+                        "url": "/api/v1",
+                        "description": "Основний API сервер"
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Memberships"
+                ],
+                "summary": "Видалити абонемент",
+                "operationId": "deleteMembership",
+                "parameters": [
+                    {
+                        "name": "membership",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Абонемент видалено"
+                    },
+                    "403": {
+                        "description": "Недостатньо прав"
+                    },
+                    "404": {
+                        "description": "Абонемент не знайдено"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "servers": [
+                    {
+                        "url": "/api/v1",
+                        "description": "Основний API сервер"
+                    }
+                ]
+            }
+        },
+        "/logout": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Вихід користувача",
+                "operationId": "logoutUser",
+                "responses": {
+                    "200": {
+                        "description": "Вихід успішний"
+                    },
+                    "401": {
+                        "description": "Необхідна авторизація"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "servers": [
+                    {
+                        "url": "/api/v1",
+                        "description": "Основний API сервер"
+                    }
+                ]
+            }
+        },
+        "/user": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Отримати дані авторизованого користувача",
+                "operationId": "getAuthenticatedUser",
+                "parameters": [
+                    {
+                        "name": "Accept",
+                        "in": "header",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "default": "application/json"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Дані користувача успішно отримано"
+                    },
+                    "401": {
+                        "description": "Необхідна авторизація"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ],
+                "servers": [
+                    {
+                        "url": "/api/v1",
+                        "description": "Основний API сервер"
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "description": "Введіть токен, отриманий після реєстрації або входу.",
+                "bearerFormat": "Token",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Authentication",
+            "description": "Реєстрація, вхід та вихід користувачів"
+        },
+        {
+            "name": "Memberships",
+            "description": "Перегляд та управління абонементами"
+        }
+    ]
+}

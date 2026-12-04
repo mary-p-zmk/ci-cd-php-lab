@@ -16,6 +16,7 @@ class Membership extends Model
         'duration',
         'price',
         'description',
+        'user_id',
     ];
 
     protected $casts = [
@@ -40,5 +41,10 @@ class Membership extends Model
             'end_date',
             'status',
         ])->withTimestamps();
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }
