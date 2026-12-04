@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\MembershipCreatedJob;
 use App\Models\Membership;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class ApiV1Test extends TestCase
@@ -71,6 +73,8 @@ class ApiV1Test extends TestCase
 
     public function test_authenticated_user_can_create_membership(): void
     {
+        Queue::fake();
+
         $user = User::factory()->create();
 
         $response = $this->actingAs($user, 'sanctum')
@@ -88,6 +92,8 @@ class ApiV1Test extends TestCase
             'name' => 'VIP',
             'user_id' => $user->id,
         ]);
+
+        Queue::assertPushed(MembershipCreatedJob::class);
     }
 
     public function test_user_cannot_update_another_users_membership(): void

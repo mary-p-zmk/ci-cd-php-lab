@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreMembershipRequest;
+use App\Http\Requests\UpdateMembershipRequest;
 use App\Models\Membership;
+use App\Services\MembershipService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class MembershipController extends Controller
 {
@@ -29,21 +31,11 @@ class MembershipController extends Controller
         ]);
     }
 
-    public function store(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'duration_days' => ['required', 'integer', 'min:1'],
-            'description' => ['required', 'string', 'max:500'],
-        ]);
-
-        $membership = Membership::create([
-            'name' => $validated['name'],
-            'price' => $validated['price'],
-            'duration' => $validated['duration_days'],
-            'description' => $validated['description'],
-        ]);
+    public function store(
+        StoreMembershipRequest $request,
+        MembershipService $service
+    ): JsonResponse {
+        $membership = $service->create($request->validated());
 
         return response()->json([
             'message' => 'Абонемент успішно створено',
@@ -57,16 +49,8 @@ class MembershipController extends Controller
         ], 201);
     }
 
-    public function show(string $id): JsonResponse
+    public function show(Membership $membership): JsonResponse
     {
-        $membership = Membership::find($id);
-
-        if (! $membership) {
-            return response()->json([
-                'message' => 'Абонемент не знайдено',
-            ], 404);
-        }
-
         return response()->json([
             'id' => $membership->id,
             'name' => $membership->name,
@@ -76,45 +60,23 @@ class MembershipController extends Controller
         ]);
     }
 
-    public function edit(string $id): JsonResponse
+    public function edit(Membership $membership): JsonResponse
     {
-        $membership = Membership::find($id);
-
-        if (! $membership) {
-            return response()->json([
-                'message' => 'Абонемент не знайдено',
-            ], 404);
-        }
-
         return response()->json([
             'message' => 'Редагування абонемента',
             'data' => $membership,
         ]);
     }
 
-    public function update(Request $request, string $id): JsonResponse
-    {
-        $membership = Membership::find($id);
-
-        if (! $membership) {
-            return response()->json([
-                'message' => 'Абонемент не знайдено',
-            ], 404);
-        }
-
-        $validated = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'max:100'],
-            'price' => ['sometimes', 'required', 'numeric', 'min:0'],
-            'duration_days' => ['sometimes', 'required', 'integer', 'min:1'],
-            'description' => ['sometimes', 'required', 'string', 'max:500'],
-        ]);
-
-        if (isset($validated['duration_days'])) {
-            $validated['duration'] = $validated['duration_days'];
-            unset($validated['duration_days']);
-        }
-
-        $membership->update($validated);
+    public function update(
+        UpdateMembershipRequest $request,
+        Membership $membership,
+        MembershipService $service
+    ): JsonResponse {
+        $membership = $service->update(
+            $membership,
+            $request->validated()
+        );
 
         return response()->json([
             'message' => 'Абонемент успішно оновлено',
@@ -122,17 +84,15 @@ class MembershipController extends Controller
         ]);
     }
 
-    public function destroy(string $id): JsonResponse
-    {
-        $membership = Membership::find($id);
-
-        if (! $membership) {
+    public function destroy(
+        Membership $membership,
+        MembershipService $service
+    ): JsonResponse {
+        if (! $service->delete($membership)) {
             return response()->json([
-                'message' => 'Абонемент не знайдено',
-            ], 404);
+                'message' => 'Неможливо видалити абонемент, призначений клієнтам',
+            ], 422);
         }
-
-        $membership->delete();
 
         return response()->json([
             'message' => 'Абонемент успішно видалено',

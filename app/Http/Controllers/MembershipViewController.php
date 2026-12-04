@@ -2,85 +2,64 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreMembershipRequest;
+use App\Http\Requests\UpdateMembershipRequest;
 use App\Models\Membership;
-use Illuminate\Http\Request;
+use App\Services\MembershipService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class MembershipViewController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         $memberships = Membership::withCount('clients')->get();
 
         return view('memberships.index', compact('memberships'));
     }
 
-    public function create()
+    public function create(): View
     {
         return view('memberships.create');
     }
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'duration_days' => ['required', 'integer', 'min:1'],
-            'description' => ['required', 'string', 'max:500'],
-        ]);
-
-        Membership::create([
-            'name' => $validated['name'],
-            'price' => $validated['price'],
-            'duration' => $validated['duration_days'],
-            'description' => $validated['description'],
-        ]);
+    public function store(
+        StoreMembershipRequest $request,
+        MembershipService $service
+    ): RedirectResponse {
+        $service->create($request->validated());
 
         return redirect()
             ->route('memberships.web.index')
             ->with('success', 'Абонемент успішно створено!');
     }
 
-    public function edit(string $id)
+    public function edit(Membership $membership): View
     {
-        $membership = Membership::findOrFail($id);
-
         return view('memberships.edit', compact('membership'));
     }
 
-    public function update(Request $request, string $id)
-    {
-        $membership = Membership::findOrFail($id);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'price' => ['required', 'numeric', 'min:0'],
-            'duration_days' => ['required', 'integer', 'min:1'],
-            'description' => ['required', 'string', 'max:500'],
-        ]);
-
-        $membership->update([
-            'name' => $validated['name'],
-            'price' => $validated['price'],
-            'duration' => $validated['duration_days'],
-            'description' => $validated['description'],
-        ]);
+    public function update(
+        UpdateMembershipRequest $request,
+        Membership $membership,
+        MembershipService $service
+    ): RedirectResponse {
+        $service->update($membership, $request->validated());
 
         return redirect()
             ->route('memberships.web.index')
             ->with('success', 'Абонемент успішно оновлено!');
     }
 
-    public function destroy(string $id)
-    {
-        $membership = Membership::findOrFail($id);
-
-        if ($membership->clientMemberships()->exists()) {
+    public function destroy(
+        Membership $membership,
+        MembershipService $service
+    ): RedirectResponse {
+        if (! $service->delete($membership)) {
             return redirect()
                 ->route('memberships.web.index')
-                ->with('error', 'Неможливо видалити абонемент, який призначений клієнтам.');
+                ->with('error', 'Неможливо видалити абонемент, призначений клієнтам.');
         }
-
-        $membership->delete();
 
         return redirect()
             ->route('memberships.web.index')
